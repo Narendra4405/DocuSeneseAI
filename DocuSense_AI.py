@@ -4,14 +4,18 @@ import os
 from PyPDF2 import PdfReader
 from docx import Document
 import time  # For getting current time (optional for "Uploaded just now")
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 # --- Page Configuration ---
 st.set_page_config(page_title="DocuSense AI", page_icon="📄")
 
 # --- API Key ---
-GOOGLE_API_KEY = ("AIzaSyBlzuF6xA2jKzTTywVU00nnCuauw7affPA") # Replace with your actual API key or secure method
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY") # Replace with your actual API key or secure method
 genai.configure(api_key=GOOGLE_API_KEY)
-MODEL_NAME = "gemini-2.0-flash"
+MODEL_NAME = "gemini-3.5-flash-lite"
 model = genai.GenerativeModel(MODEL_NAME)
 
 # --- Document Processing Functions (same as before) ---
@@ -44,7 +48,10 @@ def ask_gemini(document_content, user_question):
         "User Question:\n" + user_question,
     ]
     try:
-        response = model.generate_content(prompt_parts)
+        response = model.generate_content(
+            prompt_parts,
+            request_options={"timeout": 30},
+        )
         return response.text
     except Exception as e:
         st.error(f"Error communicating with Gemini: {e}")
